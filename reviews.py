@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Asynchronous Wildberries downloader – **reviews/comments by SKU (hard-coded URL)**
+Asynchronous Wildberries downloader – **reviews/comments by SKU**
 ==================================================================================
 For every SKU in *wb_reviews_ids.txt* the script performs one request:
 
-GET https://mpstats.io/api/wb/get/item/{SKU}/comments
+GET https://mpstats.io/api/analytics/v1/wb/items/{SKU}/comments
 → JSON: {"last_request": <epoch>, "comments": [{date, valuation, text, answer}, ...]}
 
 Raw response per SKU:
@@ -26,6 +26,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from api import make_api_request  # your helper that attaches headers/auth
+from endpoints import endpoints
 
 ###############################################################################
 # Configuration
@@ -44,8 +45,8 @@ RATE_LIMIT_PER_SEC  = 2
 RETRIES             = 3
 BACKOFF_BASE_SEC    = 1.0
 
-# Hard-coded endpoint
-EP_COMMENTS_URL = "https://mpstats.io/api/wb/get/item/{sku}/comments"
+# Endpoint
+EP_COMMENTS = endpoints["wb"]["item"]["comments"]
 
 # Thread pool for blocking requests
 _executor = ThreadPoolExecutor(max_workers=MAX_CONCURRENCY)
@@ -103,13 +104,13 @@ def _safe_epoch(val: Optional[int]) -> int:
 async def _fetch_one(sku: str, limiter: RateLimiter) -> Dict[str, Any]:
     """Download the comments (reviews) JSON for *sku* and write it to disk."""
     loop = asyncio.get_running_loop()
-    url = EP_COMMENTS_URL.format(sku=sku)
+    url = EP_COMMENTS["url"].format(id=sku)
 
     for attempt in range(RETRIES):
         try:
             await limiter.acquire()
             data = await loop.run_in_executor(
-                _executor, _request_sync, "GET", url, None
+                _executor, _request_sync, EP_COMMENTS["method"], url, None
             )
 
             if not data or not isinstance(data, dict):

@@ -86,11 +86,9 @@ BASE_PATH = Path(r'C:\Users\redmi\Desktop\Задачи ArtVils\2026-04-21 -- П�
 
 ozon_categories_file = 'ozon_categories.txt'
 wb_categories_file   = 'wb_categories.txt'
-ym_categories_file   = 'ym_categories.txt'
 
 ozon_categories = load_categories_from_file(ozon_categories_file)
 wb_categories   = load_categories_from_file(wb_categories_file)
-ym_categories   = load_categories_from_file(ym_categories_file)
 
 start_date_common = '2022-01-01'
 end_date_common   = '2026-04-20'
@@ -105,7 +103,7 @@ fbs_values = [0,1]
 # might miss (e.g., per‑year splits).
 check_existing_files = True
 
-REQUEST_LIMITS = {'wb': 6000, 'oz': 999_999, 'ym': 600}
+REQUEST_LIMITS = {'wb': 6000, 'oz': 999_999}
 
 # Directory structure (forward‑slash paths to avoid JSON‑escape hassle)
 wb_dirs = {
@@ -123,14 +121,6 @@ oz_dirs = {
     'Module 4': BASE_PATH / 'data/ozon/sku/raw',
     'Module 5': BASE_PATH / 'data/ozon/sellers_2/raw',
     'Module 6': BASE_PATH / 'data/ozon/brand_categories/raw'
-}
-ym_dirs = {
-    'Module 1': BASE_PATH / 'data/ym/sellers/raw',
-    'Module 2': BASE_PATH / 'data/ym/by_date/raw',
-    'Module 3': BASE_PATH / 'data/ym/price_segmentation/raw',
-    'Module 4': BASE_PATH / 'data/ym/sku/raw',
-    'Module 5': BASE_PATH / 'data/ym/sellers_2/raw',
-    'Module 6': BASE_PATH / 'data/ym/brand_categories/raw'
 }
 price_segmentation_params: Dict[str, Any] = {}
 
@@ -235,33 +225,7 @@ def build_configs(marketplace: str, dirs: Dict[str, Path]) -> List[Dict[str, Any
              'output_dir': dirs['Module 6'], 'extra_kwargs': {}}
         ]
 
-    # --- Yandex Market modules -----------------------------------------------
-    return [
-        {**base_cfg, 'name': 'Module 1', 'run': False,
-         'endpoint': endpoints['ym']['category']['brands'],
-         'granularity': 'year', 'start_row': 1, 'end_row': 20_000,
-         'output_dir': dirs['Module 1'], 'extra_kwargs': {}},
-        {**base_cfg, 'name': 'Module 2', 'run': False,
-         'endpoint': endpoints['ym']['category']['by_date'],
-         'granularity': 'year', 'start_row': 1, 'end_row': 20_000,
-         'output_dir': dirs['Module 2'], 'extra_kwargs': {'group_by': group_by}},
-        {**base_cfg, 'name': 'Module 3', 'run': False,
-         'endpoint': endpoints['ym']['category']['price_segmentation'],
-         'granularity': 'year', 'start_row': 1, 'end_row': 20_000,
-         'output_dir': dirs['Module 3'], 'extra_kwargs': price_segmentation_params},
-        {**base_cfg, 'name': 'Module 4', 'run': False,
-         'endpoint': endpoints['ym']['category']['general'],
-         'granularity': 'year', 'start_row': 1,
-         'output_dir': dirs['Module 4'], 'extra_kwargs': {}},
-        {**base_cfg, 'name': 'Module 5', 'run': False,
-         'endpoint': endpoints['ym']['category']['sellers'],
-         'granularity': 'year', 'start_row': 1, 'end_row': 20_000,
-         'output_dir': dirs['Module 5'], 'extra_kwargs': {}},
-        {**base_cfg, 'name': 'Module 6', 'run': False,
-         'endpoint': endpoints['ym']['category']['brands'],
-         'granularity': 'month', 'start_row': 1, 'end_row': 20_000,
-         'output_dir': dirs['Module 6'], 'extra_kwargs': {}}
-    ]
+    raise ValueError(f"Unsupported marketplace: {marketplace}")
 
 ###############################################################################
 # Async processing logic
@@ -387,13 +351,11 @@ async def main_async() -> None:
     market_to_categories = {
         'wb': wb_categories,
         'oz': ozon_categories,
-        'ym': ym_categories,
     }
 
     market_to_dirs = {
         'wb': wb_dirs,
         'oz': oz_dirs,
-        'ym': ym_dirs,
     }
 
     # Success/failure counters per marketplace

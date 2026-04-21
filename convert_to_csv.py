@@ -18,7 +18,7 @@ DATA_TYPES = [
     "sellers_2",
     "brand_categories",
 ]
-MARKETPLACES = ["wb", "ym"]
+MARKETPLACES = ["wb", "oz"]
 
 BASE_ROOT = r"D:\Desktop\Проекты\in progress\2025-11-19 - школьная форма"
 BASE_PATH = fr"{BASE_ROOT}\data"

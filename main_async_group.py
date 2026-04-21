@@ -17,6 +17,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from api import make_api_request, log_message, generate_date_ranges  # existing helpers
+from endpoints import endpoints
 
 ###############################################################################
 # Configuration
@@ -83,11 +84,11 @@ class RateLimiter:
 
 _executor = ThreadPoolExecutor(max_workers=MAX_CONCURRENCY)
 
-async def _request_sync(url: str, params: Dict[str, Any]):
+async def _request_sync(method: str, url: str, params: Dict[str, Any], json_body: Dict[str, Any]):
     """Run *make_api_request* in a thread so we don't block the event loop."""
     loop = asyncio.get_running_loop()
     return await loop.run_in_executor(
-        _executor, partial(make_api_request, "GET", url, params, None)
+        _executor, partial(make_api_request, method, url, params, json_body)
     )
 
 ###############################################################################
@@ -105,8 +106,10 @@ async def _fetch_one(mp: str,
 
     Returns a status string: "success" | "failure" | "skipped".
     """
-    url = f"https://mpstats.io/api/{mp}/get/group"
+    endpoint = endpoints[mp]["groups"]["items"]
+    url = endpoint["url"]
     params = {"path": category, "d1": d1, "d2": d2}
+    json_body = {"startRow": 0, "endRow": 5000, "filterModel": {}, "sortModel": []}
     file_name = f"{mp}-group-{d1}_{d2}-{category}.json"
     file_path = out_dir / file_name
 
@@ -116,7 +119,7 @@ async def _fetch_one(mp: str,
     for attempt in range(retries):
         try:
             await limiter.acquire()
-            data = await _request_sync(url, params)
+            data = await _request_sync(endpoint["method"], url, params, json_body)
             if not data:
                 raise ValueError("Empty response")
             with file_path.open("w", encoding="utf-8") as fh:

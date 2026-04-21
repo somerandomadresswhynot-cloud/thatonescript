@@ -235,12 +235,9 @@ def get_data(start_date, end_date, category, marketplace, sort_by, filter_model,
     url = endpoint_info['url']
     
     # Replace placeholders in URL if necessary (e.g., {category}, {item_id}, {seller_id})
-    if '{category}' in url:
-        url = url.replace('{category}', quote_plus(raw_category))
-    if '{item_id}' in url:
-        url = url.replace('{item_id}', raw_category)  # Adjust if 'category' is not 'item_id'
-    if '{seller_id}' in url:
-        url = url.replace('{seller_id}', raw_category)  # Adjust if 'category' is not 'seller_id'
+    for placeholder in ('{category}', '{item_id}', '{seller_id}', '{sku}', '{id}'):
+        if placeholder in url:
+            url = url.replace(placeholder, quote_plus(raw_category))
     
     # Prepare query parameters
     params = {
@@ -270,7 +267,16 @@ def get_data(start_date, end_date, category, marketplace, sort_by, filter_model,
     # Include group_by parameter if provided
     if group_by:
         params['groupBy'] = group_by
+
+    # Item-detail endpoints do not use category/date query keys.
+    if '/items/' in endpoint_info['url']:
+        params.pop('path', None)
+        params.pop('d1', None)
+        params.pop('d2', None)
     
+    # Remove empty query values to avoid sending incorrect params
+    params = {k: v for k, v in params.items() if v is not None and v != ''}
+
     # Prepare the JSON body only for POST requests
     json_body = None
     if endpoint_info['method'].upper() == 'POST':

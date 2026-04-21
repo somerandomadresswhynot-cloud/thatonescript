@@ -8,7 +8,7 @@ IGNORE_FILES = {SCRIPT_NAME, OUTPUT_FILE}
 
 # Additional files to be ignored
 EXCEPTION_FILES = {"another_file_to_ignore.py", "list_content.py", "no_data_requests.txt", "notes.txt", "ozon_categories.txt",
-"script_log.txt", "wb_categories.txt", "ym_categories.txt", ".env", "main.py"}
+"script_log.txt", "wb_categories.txt", ".env", "main.py"}
 
 # Update IGNORE_FILES with the additional exceptions
 IGNORE_FILES.update(EXCEPTION_FILES)
